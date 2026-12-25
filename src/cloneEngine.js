@@ -7,6 +7,7 @@ import { chromium } from 'playwright';
 import { projectsRoot } from './storage.js';
 import {
   assertPublicProductUrl,
+  assertPublicNetworkUrl,
   assertNoSensitivePage,
   isObviouslyPrivateUrl
 } from './security.js';
@@ -614,13 +615,19 @@ async function captureFormat({
         return route.abort('blockedbyclient');
       }
 
-      if (
-        !['GET', 'HEAD', 'OPTIONS'].includes(method)
-      ) {
+      if (!['GET', 'HEAD', 'OPTIONS'].includes(method)) {
         return route.abort('blockedbyclient');
       }
 
       if (TRACKERS.test(requestUrl)) {
+        return route.abort('blockedbyclient');
+      }
+
+      // Check every navigation, redirect and subresource destination, not only
+      // the initial URL. This is defense in depth against DNS-to-private SSRF.
+      try {
+        await assertPublicNetworkUrl(requestUrl);
+      } catch {
         return route.abort('blockedbyclient');
       }
 

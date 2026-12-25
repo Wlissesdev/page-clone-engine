@@ -109,3 +109,14 @@ Parâmetros por captura são enviados pela própria interface: URL do produto, n
 ## 📄 Licença
 
 Distribuído sob a **Licença MIT**. Veja [`LICENSE`](./LICENSE).
+
+
+## Segurança
+
+Consulte SECURITY.md. O bloqueio de endereços privados é defesa em profundidade; execute capturas não confiáveis em container ou VM isolado com regras de saída que bloqueiem redes privadas e metadata.
+
+Para acesso remoto, defina HOST fora do loopback e PCE_API_TOKEN no servidor. Coloque um proxy privado à frente para injetar o cabeçalho Authorization; nunca exponha esse token ao JavaScript do navegador.
+
+## Testes
+
+Execute npm ci e npm test para validar as regras de URL e IP.
